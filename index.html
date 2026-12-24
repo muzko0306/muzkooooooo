@@ -1,0 +1,1669 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>奶龍上菜！豪華廚房版</title>
+  <style>
+    :root {
+      --bg-top: #fff5d6;
+      --bg-bottom: #ffd57a;
+      --panel: #fffdf7;
+      --wood: #b97a45;
+      --wood-dark: #7d4920;
+      --accent: #ff9f1c;
+      --danger: #e63946;
+      --ok: #2a9d8f;
+      --text: #3d2c1e;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Microsoft JhengHei", "PingFang TC", system-ui, sans-serif;
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 10px;
+    }
+
+    .game-shell {
+      width: 100%;
+      max-width: 1040px;
+      background: var(--panel);
+      border: 4px solid var(--wood-dark);
+      border-radius: 24px;
+      box-shadow: 0 14px 36px rgba(90, 50, 15, 0.24);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    /* 頂部狀態列 */
+    .hud {
+      background: #ffcf5c;
+      border-bottom: 4px solid var(--wood-dark);
+      padding: 10px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .title {
+      font-size: 1.25rem;
+      font-weight: 900;
+      color: #6b3400;
+    }
+
+    .stats {
+      display: flex;
+      gap: 7px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      background: #fffdf7;
+      border: 2px solid var(--wood-dark);
+      border-radius: 999px;
+      padding: 4px 11px;
+      font-weight: 800;
+      font-size: 0.88rem;
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.12);
+    }
+
+    select.time-select {
+      background: #fffdf7;
+      border: 2px solid var(--wood-dark);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-weight: 800;
+      font-size: 0.85rem;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .btn {
+      background: var(--accent);
+      color: #fff;
+      border: 2px solid var(--wood-dark);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 0.9rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 3px 0 var(--wood-dark);
+      transition: transform 0.08s;
+    }
+
+    .btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 var(--wood-dark);
+    }
+
+    .btn.secondary {
+      background: #fffdf7;
+      color: var(--text);
+    }
+
+    .btn.next-ready {
+      background: linear-gradient(180deg, #34d399 0%, #059669 100%);
+      animation: pulseNext 0.85s infinite alternate;
+    }
+
+    @keyframes pulseNext {
+      from { transform: scale(1); }
+      to { transform: scale(1.06); }
+    }
+
+    .btn.trash-active {
+      background: var(--danger);
+      color: #fff;
+      animation: pulseNext 0.7s infinite alternate;
+    }
+
+    .btn.egg-btn {
+      background: linear-gradient(180deg, #f43f5e 0%, #be123c 100%);
+      color: #fff;
+    }
+
+    /* 客人區（奶蛋，不閃爍） */
+    .customers-area {
+      background: linear-gradient(180deg, #ffeec2 0%, #ffe29e 100%);
+      padding: 14px 14px 10px;
+      border-bottom: 6px solid var(--wood);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      min-height: 205px;
+      align-items: end;
+    }
+
+    .seat {
+      position: relative;
+      height: 182px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+    }
+
+    .customer-card {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      animation: popIn 0.28s ease-out;
+    }
+
+    @keyframes popIn {
+      from { transform: translateY(18px) scale(0.85); opacity: 0; }
+      to { transform: translateY(0) scale(1); opacity: 1; }
+    }
+
+    .order-bubble {
+      background: #fff;
+      border: 3px solid var(--wood-dark);
+      border-radius: 16px;
+      padding: 5px 8px;
+      display: flex;
+      gap: 5px;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: 6px;
+      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.1);
+      min-height: 40px;
+      max-width: 100%;
+    }
+
+    .order-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      background: #fff7e6;
+      border: 2px solid #e0b878;
+      border-radius: 10px;
+      padding: 2px 6px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #5c3a1a;
+    }
+
+    .order-chip.done {
+      opacity: 0.28;
+      text-decoration: line-through;
+      transform: scale(0.88);
+    }
+
+    .avatar-wrap {
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      background: #fff;
+      border: 3px solid var(--wood-dark);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+    }
+
+    .avatar-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .fallback-emoji { font-size: 2.4rem; display: none; }
+
+    .patience-bar {
+      width: 90%;
+      max-width: 130px;
+      height: 10px;
+      background: #eadbc8;
+      border: 2px solid var(--wood-dark);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+
+    .patience-fill {
+      height: 100%;
+      width: 100%;
+      background: var(--ok);
+      transition: width 0.1s linear, background-color 0.2s;
+    }
+
+    /* ===== 彩蛋關：奶蛋大作戰戰場（取代客人區，下方廚房保持可操作） ===== */
+    .egg-arena {
+      display: none;
+      background: linear-gradient(180deg, #ffe4e6 0%, #fecdd3 100%);
+      border-bottom: 6px solid #9f1239;
+      padding: 10px 14px;
+      min-height: 205px;
+      position: relative;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .egg-arena.active {
+      display: flex;
+    }
+
+    .arena-hud {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 900;
+      font-size: 0.92rem;
+      color: #881337;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .arena-field {
+      position: relative;
+      height: 162px;
+      background: radial-gradient(circle at center, #fff1f2 0%, #ffe4e6 100%);
+      border: 3px dashed #e11d48;
+      border-radius: 16px;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      align-items: end;
+      padding: 8px 12px 6px;
+      gap: 10px;
+    }
+
+    .egg-slot {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      position: relative;
+    }
+
+    .egg-target {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: crosshair;
+      padding: 6px 10px;
+      border-radius: 16px;
+      border: 3px solid transparent;
+      transition: transform 0.1s, border-color 0.15s, background 0.15s;
+      animation: popIn 0.25s ease-out;
+      position: relative;
+    }
+
+    .egg-target.targeted {
+      border-color: #e11d48;
+      background: rgba(255, 255, 255, 0.72);
+      box-shadow: 0 0 12px rgba(225, 29, 72, 0.45);
+    }
+
+    .target-badge {
+      position: absolute;
+      top: -10px;
+      right: -8px;
+      font-size: 1.15rem;
+      background: #e11d48;
+      color: #fff;
+      border-radius: 999px;
+      width: 24px;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    }
+
+    .egg-target.hit {
+      animation: hitShake 0.22s ease;
+    }
+
+    @keyframes hitShake {
+      0%, 100% { transform: scale(1) rotate(0); }
+      30% { transform: scale(0.86) rotate(-12deg); }
+      70% { transform: scale(1.08) rotate(10deg); }
+    }
+
+    .egg-target.ko {
+      pointer-events: none;
+      animation: flyOut 0.45s ease-in forwards;
+    }
+
+    @keyframes flyOut {
+      to { transform: translateY(-90px) rotate(360deg) scale(0.1); opacity: 0; }
+    }
+
+    .hp-wrap {
+      width: 84px;
+      height: 11px;
+      background: #450a0a;
+      border: 2px solid #fff;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 4px;
+    }
+
+    .hp-fill {
+      height: 100%;
+      background: #22c55e;
+      transition: width 0.14s ease-out, background-color 0.15s;
+    }
+
+    .hp-text {
+      font-size: 0.7rem;
+      font-weight: 900;
+      color: #881337;
+      margin-bottom: 2px;
+    }
+
+    .dmg-float {
+      position: absolute;
+      font-weight: 900;
+      font-size: 1.05rem;
+      color: #e11d48;
+      text-shadow: 0 2px 0 #fff, 0 -1px 0 #fff, 1px 0 0 #fff, -1px 0 0 #fff;
+      pointer-events: none;
+      z-index: 25;
+      animation: floatDmg 0.7s ease-out forwards;
+    }
+
+    .dmg-float.crit {
+      font-size: 1.25rem;
+      color: #7c2d12;
+    }
+
+    @keyframes floatDmg {
+      0% { transform: translate(-50%, 0) scale(0.8); opacity: 1; }
+      100% { transform: translate(-50%, -44px) scale(1.2); opacity: 0; }
+    }
+
+    .flying-weapon {
+      position: fixed;
+      font-size: 2.2rem;
+      pointer-events: none;
+      z-index: 999;
+      transition: left 0.28s cubic-bezier(0.2, 0.8, 0.3, 1), top 0.28s cubic-bezier(0.2, 0.8, 0.3, 1), transform 0.28s ease-in;
+    }
+
+    /* 奶龍主廚與對話氣泡 */
+    .chef-strip {
+      background: #fff4d9;
+      border-bottom: 4px dashed #e2b87d;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 84px;
+    }
+
+    .chef-avatar {
+      width: 64px;
+      height: 64px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      background: #fff;
+      border: 3px solid var(--wood-dark);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+    }
+
+    .chef-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .chef-avatar.mood-happy { animation: bounceChef 0.4s ease; }
+    .chef-avatar.mood-hurry { animation: shakeChef 0.35s ease; }
+    .chef-avatar.mood-sad { transform: scale(0.92) rotate(-6deg); filter: saturate(0.75); }
+
+    @keyframes bounceChef {
+      0%, 100% { transform: translateY(0) scale(1); }
+      40% { transform: translateY(-8px) scale(1.06); }
+    }
+
+    @keyframes shakeChef {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px) rotate(-4deg); }
+      75% { transform: translateX(5px) rotate(4deg); }
+    }
+
+    .speech-bubble {
+      position: relative;
+      background: #fff;
+      border: 3px solid var(--wood-dark);
+      border-radius: 18px;
+      padding: 8px 14px;
+      font-weight: 800;
+      font-size: 0.95rem;
+      color: #4f2c11;
+      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.1);
+      flex: 1;
+    }
+
+    .speech-bubble::before {
+      content: "";
+      position: absolute;
+      left: -12px; top: 50%;
+      transform: translateY(-50%);
+      border-width: 9px 12px 9px 0;
+      border-style: solid;
+      border-color: transparent var(--wood-dark) transparent transparent;
+    }
+
+    .speech-bubble::after {
+      content: "";
+      position: absolute;
+      left: -8px; top: 50%;
+      transform: translateY(-50%);
+      border-width: 6px 9px 6px 0;
+      border-style: solid;
+      border-color: transparent #fff transparent transparent;
+    }
+
+    /* 廚房主區 */
+    .kitchen {
+      background: #c88e58;
+      padding: 12px;
+      display: grid;
+      grid-template-columns: 1.15fr 1.25fr 1.1fr;
+      gap: 12px;
+    }
+
+    .zone {
+      background: #f5e6cc;
+      border: 3px solid var(--wood-dark);
+      border-radius: 16px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .zone-title {
+      font-size: 0.86rem;
+      font-weight: 900;
+      color: #6b3400;
+      text-align: center;
+      border-bottom: 2px dashed #c89d6c;
+      padding-bottom: 4px;
+    }
+
+    .station-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+    .station {
+      background: #fff8eb;
+      border: 3px solid var(--wood-dark);
+      border-radius: 14px;
+      padding: 8px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 82px;
+      cursor: pointer;
+      box-shadow: 0 4px 0 var(--wood-dark);
+      transition: transform 0.08s, background 0.15s;
+      text-align: center;
+    }
+
+    .station:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--wood-dark); }
+    .station-icon { font-size: 1.85rem; line-height: 1.1; }
+    .station-label { font-size: 0.78rem; font-weight: 800; color: #5c3a1a; margin-top: 2px; }
+    .station-sub {
+      font-size: 0.7rem;
+      font-weight: 800;
+      margin-top: 2px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: #eedcb8;
+      color: #5c3a1a;
+    }
+
+    .station.cooking { background: #fff0cc; }
+    .station.ready { background: #d8f8e1; border-color: #1f7a5c; }
+    .station.warning { background: #ffe1b5; border-color: #d97706; }
+    .station.burnt { background: #ffd4d8; border-color: var(--danger); }
+    .station.warm-full { background: #fef3c7; border-color: #d97706; }
+
+    /* 精緻 SVG 飲料機 */
+    .drink-machine-card {
+      background: linear-gradient(180deg, #fffdf9 0%, #f3ece0 100%);
+      border: 3px solid var(--wood-dark);
+      border-radius: 14px;
+      padding: 7px;
+      box-shadow: 0 4px 0 var(--wood-dark);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .drink-svg-wrap {
+      width: 100%;
+      background: #e9f2f7;
+      border: 2px solid #94a3b8;
+      border-radius: 10px;
+      padding: 3px;
+    }
+
+    .drink-stream { opacity: 0; transition: opacity 0.12s; }
+    .drink-stream.active { opacity: 1; }
+    .drink-cup-fill { transition: height 0.25s ease-out, y 0.25s ease-out; }
+
+    .drink-btns { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+
+    .drink-btn {
+      border: 2px solid var(--wood-dark);
+      border-radius: 10px;
+      padding: 5px 2px;
+      font-size: 0.72rem;
+      font-weight: 900;
+      color: #fff;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      box-shadow: 0 3px 0 rgba(0,0,0,0.22);
+    }
+
+    .drink-btn.cola { background: linear-gradient(180deg, #6b3410 0%, #3b1c0a 100%); }
+    .drink-btn.orange { background: linear-gradient(180deg, #fb923c 0%, #ea580c 100%); }
+    .drink-btn.greentea { background: linear-gradient(180deg, #4ade80 0%, #15803d 100%); }
+    .drink-btn.strawberry { background: linear-gradient(180deg, #f472b6 0%, #db2777 100%); }
+
+    /* 組裝盤 */
+    .plate-visual {
+      background: #fff;
+      border: 3px dashed #b98b56;
+      border-radius: 14px;
+      min-height: 82px;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .plate-visual.has-items { border-style: solid; border-color: #2a9d8f; background: #f2fffb; }
+    .plate-stack { font-size: 1.35rem; letter-spacing: 2px; min-height: 28px; display: flex; gap: 3px; flex-wrap: wrap; justify-content: center; }
+    .plate-hint { font-size: 0.75rem; font-weight: 800; color: #6b4a2b; margin-top: 2px; text-align: center; }
+
+    /* 炸薯條油鍋 */
+    .fryer-box {
+      position: relative;
+      height: 112px;
+      border-radius: 14px;
+      border: 3px solid var(--wood-dark);
+      background: linear-gradient(180deg, #4b5563 0%, #374151 35%, #d97706 36%, #f59e0b 100%);
+      overflow: hidden;
+      cursor: pointer;
+      box-shadow: inset 0 4px 10px rgba(0,0,0,0.35), 0 4px 0 var(--wood-dark);
+    }
+
+    .oil-surface { position: absolute; left: 0; right: 0; top: 35%; height: 8px; background: rgba(254, 240, 138, 0.75); }
+    .fryer-box.frying .oil-surface { animation: oilWave 0.35s ease-in-out infinite alternate; }
+    @keyframes oilWave { from { transform: translateY(0); } to { transform: translateY(3px); } }
+
+    .fry-basket {
+      position: absolute; left: 50%; top: 12px; transform: translateX(-50%);
+      width: 84px; height: 58px;
+      border: 3px solid #d1d5db; border-top: none; border-radius: 0 0 12px 12px;
+      display: flex; align-items: flex-end; justify-content: center; padding-bottom: 4px;
+      transition: top 0.35s cubic-bezier(0.34, 1.56, 0.64, 1); z-index: 2;
+    }
+
+    .fryer-box.frying .fry-basket { top: 34px; animation: basketSizzle 0.25s infinite alternate; }
+    @keyframes basketSizzle {
+      from { transform: translateX(-50%) rotate(-1.5deg); }
+      to { transform: translateX(-50%) rotate(1.5deg); }
+    }
+
+    .fry-sticks { display: flex; gap: 4px; align-items: flex-end; opacity: 0; }
+    .fryer-box.frying .fry-sticks { opacity: 1; }
+    .stick { width: 7px; height: 30px; border-radius: 4px; background: #fef3c7; border: 1px solid #d97706; }
+    .fryer-box.stage-mid .stick { background: #fde047; }
+
+    .bubble {
+      position: absolute; bottom: 8px; border-radius: 50%;
+      background: rgba(255, 251, 235, 0.85); pointer-events: none;
+      animation: riseBubble 0.65s ease-in forwards; z-index: 3;
+    }
+    @keyframes riseBubble {
+      0% { transform: translateY(0) scale(0.6); opacity: 0.9; }
+      100% { transform: translateY(-56px) scale(1.25); opacity: 0; }
+    }
+
+    .fry-progress-wrap { position: absolute; left: 8px; right: 8px; bottom: 6px; height: 8px; background: rgba(0,0,0,0.35); border-radius: 999px; overflow: hidden; z-index: 4; }
+    .fry-progress-bar { height: 100%; width: 0%; background: #fde047; }
+    .fry-status-badge { position: absolute; top: 4px; right: 6px; background: rgba(0,0,0,0.65); color: #fff; font-size: 0.68rem; font-weight: 800; padding: 2px 7px; border-radius: 999px; z-index: 4; }
+
+    /* 結算彈窗 */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.55);
+      display: none; justify-content: center; align-items: center; z-index: 50; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      background: #fffdf7; border: 4px solid var(--wood-dark); border-radius: 24px;
+      padding: 24px; max-width: 400px; width: 100%; text-align: center;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.3);
+    }
+
+    .modal-title { font-size: 1.5rem; font-weight: 900; color: #6b3400; margin-bottom: 8px; }
+    .modal-desc { font-size: 1rem; font-weight: 700; margin-bottom: 18px; line-height: 1.5; }
+    .modal-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+
+    .footer-tip {
+      background: #fff5d6; padding: 7px 12px; text-align: center;
+      font-size: 0.82rem; font-weight: 700; color: #6d4c2f; border-top: 2px solid #e6c68a;
+    }
+
+    @media (max-width: 840px) {
+      .kitchen { grid-template-columns: 1fr; }
+      .arena-field { gap: 4px; padding: 6px; }
+      .egg-target { padding: 4px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="game-shell">
+    <!-- 頂部狀態列 -->
+    <div class="hud">
+      <div class="title" id="modeTitle">🍳 奶龍上菜！第 1 關</div>
+      <div class="stats">
+        <div class="pill" id="targetPill">目標：<span id="targetScore">180</span></div>
+        <div class="pill" id="scorePill">分數：<span id="score">0</span></div>
+        <div class="pill" id="comboPill">連擊：<span id="combo">0</span>x</div>
+        <div class="pill" id="koPill" style="display:none; background:#ffe4e6; border-color:#9f1239; color:#881337;">已擊落：<span id="koHud">0</span></div>
+        <div class="pill">時間：<span id="timeLeft">60</span>s</div>
+        <select id="timeSelect" class="time-select" title="選擇遊戲時間">
+          <option value="60" selected>60 秒</option>
+          <option value="90">90 秒</option>
+          <option value="120">120 秒</option>
+          <option value="180">180 秒</option>
+        </select>
+        <button class="btn secondary" id="soundBtn">🔊 音效開</button>
+        <button class="btn secondary" id="trashBtn">🗑️ 丟棄</button>
+        <button class="btn next-ready" id="quickNextBtn" style="display:none;">🎉 已達標！直接下一關</button>
+        <button class="btn" id="startBtn">開始營業</button>
+      </div>
+    </div>
+
+    <!-- 主模式：客人區（奶蛋，不閃爍） -->
+    <div class="customers-area" id="customersArea">
+      <div class="seat" id="seat-0"></div>
+      <div class="seat" id="seat-1"></div>
+      <div class="seat" id="seat-2"></div>
+    </div>
+
+    <!-- 隱藏彩蛋關：奶蛋大作戰戰場（廚房保持顯示，用做出來的食物砸奶蛋！） -->
+    <div class="egg-arena" id="eggArena">
+      <div class="arena-hud">
+        <span>🥚 奶蛋大作戰！點選奶蛋鎖定 🎯</span>
+        <span>已擊落：<b id="koCount">0</b> 隻 ｜ 煮好食物直接點擊上菜即丟出！</span>
+      </div>
+      <div class="arena-field" id="arenaField">
+        <div class="egg-slot" id="egg-slot-0"></div>
+        <div class="egg-slot" id="egg-slot-1"></div>
+        <div class="egg-slot" id="egg-slot-2"></div>
+      </div>
+    </div>
+
+    <!-- 奶龍主廚與對話氣泡 -->
+    <div class="chef-strip">
+      <div class="chef-avatar" id="chefAvatar">
+        <img src="奶龍.jpg" alt="奶龍" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+        <span class="fallback-emoji">🦖</span>
+      </div>
+      <div class="speech-bubble" id="chefSpeech">歡迎光臨奶龍豪華小館！選好時間按下「開始營業」，準備迎接今天的奶蛋客人吧！</div>
+    </div>
+
+    <!-- 廚房工作區（主模式與奶蛋大作戰共用） -->
+    <div class="kitchen" id="kitchenArea">
+      <!-- 左區：雙烤盤 + 保溫暫存盤 + 精緻四色飲料機 -->
+      <div class="zone">
+        <div class="zone-title">🔥 雙烤盤煎台＋保溫暫存盤</div>
+        <div class="station-row" style="grid-template-columns: repeat(3, 1fr);">
+          <div class="station" id="grill-0">
+            <div class="station-icon" id="grill-icon-0">🍳</div>
+            <div class="station-label">烤盤 1</div>
+            <div class="station-sub" id="grill-sub-0">煎肉</div>
+          </div>
+          <div class="station" id="grill-1">
+            <div class="station-icon" id="grill-icon-1">🍳</div>
+            <div class="station-label">烤盤 2</div>
+            <div class="station-sub" id="grill-sub-1">煎肉</div>
+          </div>
+          <div class="station" id="warmPlate">
+            <div class="station-icon" id="warmIcon">🍽️</div>
+            <div class="station-label">暫存盤</div>
+            <div class="station-sub" id="warmSub">空的(限1片)</div>
+          </div>
+        </div>
+
+        <div class="zone-title" style="margin-top:2px;">🥤 精緻四色飲料機</div>
+        <div class="drink-machine-card">
+          <div class="drink-svg-wrap">
+            <svg viewBox="0 0 240 116" width="100%" height="92" aria-label="精緻飲料機">
+              <rect x="10" y="6" width="220" height="104" rx="12" fill="#cbd5e1" stroke="#334155" stroke-width="3"/>
+              <rect x="18" y="12" width="204" height="20" rx="6" fill="#1e293b"/>
+              <text x="120" y="26" text-anchor="middle" fill="#fde047" font-size="11" font-weight="900" letter-spacing="1.5">NAILONG DRINKS</text>
+              <rect x="26" y="36" width="40" height="25" rx="5" fill="#451a03" stroke="#334155" stroke-width="2"/>
+              <rect x="75" y="36" width="40" height="25" rx="5" fill="#f97316" stroke="#334155" stroke-width="2"/>
+              <rect x="124" y="36" width="40" height="25" rx="5" fill="#22c55e" stroke="#334155" stroke-width="2"/>
+              <rect x="173" y="36" width="40" height="25" rx="5" fill="#ec4899" stroke="#334155" stroke-width="2"/>
+              <rect x="42" y="61" width="8" height="10" rx="2" fill="#475569"/>
+              <rect x="91" y="61" width="8" height="10" rx="2" fill="#475569"/>
+              <rect x="140" y="61" width="8" height="10" rx="2" fill="#475569"/>
+              <rect x="189" y="61" width="8" height="10" rx="2" fill="#475569"/>
+              <rect id="stream-cola" class="drink-stream" x="43" y="71" width="6" height="24" fill="#5c2808"/>
+              <rect id="stream-orange" class="drink-stream" x="92" y="71" width="6" height="24" fill="#fb923c"/>
+              <rect id="stream-greentea" class="drink-stream" x="141" y="71" width="6" height="24" fill="#4ade80"/>
+              <rect id="stream-strawberry" class="drink-stream" x="190" y="71" width="6" height="24" fill="#f472b6"/>
+              <rect x="36" y="81" width="20" height="18" rx="3" fill="#fff" fill-opacity="0.75" stroke="#64748b" stroke-width="1.5"/>
+              <rect id="cup-cola" class="drink-cup-fill" x="37.5" y="98" width="17" height="0" rx="2" fill="#451a03"/>
+              <rect x="85" y="81" width="20" height="18" rx="3" fill="#fff" fill-opacity="0.75" stroke="#64748b" stroke-width="1.5"/>
+              <rect id="cup-orange" class="drink-cup-fill" x="86.5" y="98" width="17" height="0" rx="2" fill="#f97316"/>
+              <rect x="134" y="81" width="20" height="18" rx="3" fill="#fff" fill-opacity="0.75" stroke="#64748b" stroke-width="1.5"/>
+              <rect id="cup-greentea" class="drink-cup-fill" x="135.5" y="98" width="17" height="0" rx="2" fill="#22c55e"/>
+              <rect x="183" y="81" width="20" height="18" rx="3" fill="#fff" fill-opacity="0.75" stroke="#64748b" stroke-width="1.5"/>
+              <rect id="cup-strawberry" class="drink-cup-fill" x="184.5" y="98" width="17" height="0" rx="2" fill="#ec4899"/>
+              <rect x="16" y="99" width="208" height="9" rx="3" fill="#64748b" stroke="#334155" stroke-width="2"/>
+            </svg>
+          </div>
+          <div class="drink-btns">
+            <button class="drink-btn cola" data-drink="cola"><span>🥤</span><span>可樂</span></button>
+            <button class="drink-btn orange" data-drink="orange"><span>🍊</span><span>柳橙</span></button>
+            <button class="drink-btn greentea" data-drink="greentea"><span>🍵</span><span>綠茶</span></button>
+            <button class="drink-btn strawberry" data-drink="strawberry"><span>🍓</span><span>奶昔</span></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 中區：漢堡組裝區 -->
+      <div class="zone">
+        <div class="zone-title">🍔 漢堡組裝區</div>
+        <div class="plate-visual" id="burgerPlate">
+          <div class="plate-stack" id="burgerStack">盤子是空的</div>
+          <div class="plate-hint" id="burgerHint">先放麵包，熟肉再點烤盤放上來！</div>
+        </div>
+        <div class="station-row" style="grid-template-columns: repeat(3, 1fr);">
+          <div class="station" id="bunBtn"><div class="station-icon">🍞</div><div class="station-label">麵包</div></div>
+          <div class="station" id="cheeseBtn"><div class="station-icon">🧀</div><div class="station-label">起司</div></div>
+          <div class="station" id="tomatoBtn"><div class="station-icon">🍅</div><div class="station-label">番茄</div></div>
+        </div>
+      </div>
+
+      <!-- 右區：炸薯條動畫 + 沾醬 -->
+      <div class="zone">
+        <div class="zone-title">🍟 炸薯條油鍋＋沾醬</div>
+        <div class="fryer-box" id="fryerBox">
+          <div class="fry-status-badge" id="fryBadge">點擊開炸</div>
+          <div class="oil-surface"></div>
+          <div class="fry-basket">
+            <div class="fry-sticks">
+              <div class="stick"></div><div class="stick"></div><div class="stick"></div><div class="stick"></div><div class="stick"></div>
+            </div>
+          </div>
+          <div class="fry-progress-wrap"><div class="fry-progress-bar" id="fryBar"></div></div>
+        </div>
+        <div class="plate-visual" id="friesPlate" style="min-height:54px; padding:4px;">
+          <div class="plate-stack" id="friesStack" style="font-size:1rem;">無薯條</div>
+        </div>
+        <div class="station-row">
+          <div class="station" id="ketchupBtn" style="min-height:58px;"><div class="station-label">🍅 番茄醬</div></div>
+          <div class="station" id="cheeseSauceBtn" style="min-height:58px;"><div class="station-label">🧀 起司醬</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-tip" id="footerTip">
+      操作提示：煎熟肉排＋麵包可組裝漢堡，薯條炸好可加沾醬，飲料機點選即出杯！請將「奶龍.jpg」與「奶蛋.jpg」放在同一資料夾。
+    </div>
+  </div>
+
+  <!-- 結算彈窗 -->
+  <div class="modal-backdrop" id="resultModal">
+    <div class="modal-card">
+      <div class="modal-title" id="modalTitle">本關結束！</div>
+      <div class="modal-desc" id="modalDesc"></div>
+      <div class="modal-actions" id="modalActions"></div>
+    </div>
+  </div>
+
+  <script>
+    // ===== Web Audio 音效 =====
+    let soundEnabled = true;
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    let audioCtx = null;
+
+    function playTone(freq, duration = 0.12, type = "sine", vol = 0.12) {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new AudioCtx();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    const DRINK_INFO = {
+      cola: { label: "🥤可樂", emoji: "🥤" },
+      orange: { label: "🍊柳橙汁", emoji: "🍊" },
+      greentea: { label: "🍵冰綠茶", emoji: "🍵" },
+      strawberry: { label: "🍓草莓奶昔", emoji: "🍓" }
+    };
+
+    const LEVELS = [
+      { target: 180, doubleChance: 0.0, spawnMin: 3.6, spawnRand: 2.0, patienceBase: 26, simple: true },
+      { target: 300, doubleChance: 0.35, spawnMin: 3.0, spawnRand: 1.8, patienceBase: 22, simple: false },
+      { target: 450, doubleChance: 0.65, spawnMin: 2.5, spawnRand: 1.6, patienceBase: 19, simple: false }
+    ];
+
+    function getLevelConfig(lv) {
+      if (lv <= LEVELS.length) return LEVELS[lv - 1];
+      return {
+        target: 450 + (lv - 3) * 180,
+        doubleChance: 0.8,
+        spawnMin: Math.max(1.6, 2.5 - (lv - 3) * 0.2),
+        spawnRand: 1.2,
+        patienceBase: Math.max(13, 19 - (lv - 3) * 1.2),
+        simple: false
+      };
+    }
+
+    const state = {
+      mode: "kitchen", // kitchen | egg
+      running: false,
+      level: 1,
+      score: 0,
+      combo: 0,
+      timeLeft: 60,
+      trashMode: false,
+      seats: [null, null, null],
+      grills: [
+        { phase: "empty", timer: 0, warned: false },
+        { phase: "empty", timer: 0, warned: false }
+      ],
+      warmPatty: false,
+      burgerPlate: { hasBun: false, hasPatty: false, cheese: false, tomato: false },
+      fryer: { phase: "empty", timer: 0, bubbleTimer: 0 },
+      friesPlate: { hasFries: false, sauce: "none" },
+      spawnTimer: 0,
+      loopId: null,
+      // 彩蛋關：奶蛋大作戰（用廚房做好的食物當武器）
+      koCount: 0,
+      eggSlots: [null, null, null], // { id, hp, maxHp }
+      targetSlotIdx: -1,
+      eggNextId: 1
+    };
+
+    // DOM 快取
+    const modeTitle = document.getElementById("modeTitle");
+    const targetScoreEl = document.getElementById("targetScore");
+    const targetPill = document.getElementById("targetPill");
+    const scoreEl = document.getElementById("score");
+    const scorePill = document.getElementById("scorePill");
+    const comboEl = document.getElementById("combo");
+    const comboPill = document.getElementById("comboPill");
+    const koPill = document.getElementById("koPill");
+    const koHud = document.getElementById("koHud");
+    const timeEl = document.getElementById("timeLeft");
+    const timeSelect = document.getElementById("timeSelect");
+    const startBtn = document.getElementById("startBtn");
+    const quickNextBtn = document.getElementById("quickNextBtn");
+    const soundBtn = document.getElementById("soundBtn");
+    const trashBtn = document.getElementById("trashBtn");
+    const chefSpeech = document.getElementById("chefSpeech");
+    const chefAvatar = document.getElementById("chefAvatar");
+    const customersArea = document.getElementById("customersArea");
+    const eggArena = document.getElementById("eggArena");
+    const koCountEl = document.getElementById("koCount");
+    const footerTip = document.getElementById("footerTip");
+    const resultModal = document.getElementById("resultModal");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalDesc = document.getElementById("modalDesc");
+    const modalActions = document.getElementById("modalActions");
+
+    function say(text, mood = "happy") {
+      chefSpeech.textContent = text;
+      chefAvatar.classList.remove("mood-happy", "mood-hurry", "mood-sad");
+      void chefAvatar.offsetWidth;
+      chefAvatar.classList.add(`mood-${mood}`);
+    }
+
+    function updateHUD() {
+      const cfg = getLevelConfig(state.level);
+      scoreEl.textContent = state.score;
+      comboEl.textContent = state.combo;
+      targetScoreEl.textContent = cfg.target;
+      koCountEl.textContent = state.koCount;
+      koHud.textContent = state.koCount;
+      timeEl.textContent = Math.max(0, Math.ceil(state.timeLeft));
+
+      if (state.mode === "kitchen") {
+        modeTitle.textContent = `🍳 奶龍上菜！第 ${state.level} 關`;
+        targetPill.style.display = "block";
+        scorePill.style.display = "block";
+        comboPill.style.display = "block";
+        koPill.style.display = "none";
+        const reached = state.running && state.score >= cfg.target;
+        quickNextBtn.style.display = reached ? "inline-block" : "none";
+        footerTip.textContent = "操作提示：煎熟肉排＋麵包可組裝漢堡，薯條炸好可加沾醬，飲料機點選即出杯！請將「奶龍.jpg」與「奶蛋.jpg」放在同一資料夾。";
+      } else {
+        modeTitle.textContent = "🥚 奶蛋大作戰！";
+        targetPill.style.display = "none";
+        scorePill.style.display = "none";
+        comboPill.style.display = "none";
+        koPill.style.display = "block";
+        quickNextBtn.style.display = "none";
+        footerTip.textContent = "⚔️ 戰鬥提示：漢堡 25~45 傷 ｜ 薯條 18~30 傷 ｜ 飲料 15 傷 ｜ 焦黑肉排直接點烤盤丟出 60 暴擊傷！";
+      }
+    }
+
+    // ===== 產生訂單 =====
+    function makeOrderItem() {
+      const cfg = getLevelConfig(state.level);
+      const r = Math.random();
+      if (r < 0.36) {
+        const cheese = !cfg.simple && Math.random() < 0.55;
+        const tomato = !cfg.simple && Math.random() < 0.55;
+        let label = "🍔";
+        if (cheese) label += "🧀";
+        if (tomato) label += "🍅";
+        return { kind: "burger", cheese, tomato, label, done: false };
+      } else if (r < 0.65) {
+        const sauce = cfg.simple ? "none" : ["none", "ketchup", "cheese"][Math.floor(Math.random() * 3)];
+        const label = sauce === "none" ? "🍟原味" : sauce === "ketchup" ? "🍟番茄醬" : "🍟起司醬";
+        return { kind: "fries", sauce, label, done: false };
+      } else {
+        const types = cfg.simple ? ["cola", "orange"] : Object.keys(DRINK_INFO);
+        const drinkType = types[Math.floor(Math.random() * types.length)];
+        return { kind: "drink", drinkType, label: DRINK_INFO[drinkType].label, done: false };
+      }
+    }
+
+    // ===== 奶蛋座位（不閃爍渲染） =====
+    function renderSeatStructure(seatIdx) {
+      const seatEl = document.getElementById(`seat-${seatIdx}`);
+      const c = state.seats[seatIdx];
+      if (!c) { seatEl.innerHTML = ""; return; }
+      const itemsHtml = c.order.map((item, idx) =>
+        `<span class="order-chip ${item.done ? "done" : ""}" id="order-${seatIdx}-${idx}">${item.label}</span>`
+      ).join("");
+      const pct = Math.max(0, (c.patience / c.maxPatience) * 100);
+      seatEl.innerHTML = `
+        <div class="customer-card">
+          <div class="order-bubble">${itemsHtml}</div>
+          <div class="avatar-wrap">
+            <img src="奶蛋.jpg" alt="奶蛋" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+            <span class="fallback-emoji">🥚</span>
+          </div>
+          <div class="patience-bar"><div class="patience-fill" id="pat-${seatIdx}" style="width:${pct}%;"></div></div>
+        </div>`;
+    }
+
+    function updatePatienceBars() {
+      for (let i = 0; i < 3; i++) {
+        const c = state.seats[i];
+        if (!c) continue;
+        const bar = document.getElementById(`pat-${i}`);
+        if (!bar) continue;
+        const pct = Math.max(0, (c.patience / c.maxPatience) * 100);
+        bar.style.width = `${pct}%`;
+        bar.style.backgroundColor = pct < 35 ? "#e63946" : pct < 65 ? "#f4a261" : "#2a9d8f";
+      }
+    }
+
+    function spawnCustomer() {
+      const empty = state.seats.map((s, i) => (s === null ? i : -1)).filter(i => i !== -1);
+      if (!empty.length) return;
+      const cfg = getLevelConfig(state.level);
+      const idx = empty[Math.floor(Math.random() * empty.length)];
+      const count = Math.random() < cfg.doubleChance ? 2 : 1;
+      const order = Array.from({ length: count }, makeOrderItem);
+      const maxPatience = count === 1 ? cfg.patienceBase : cfg.patienceBase + 7;
+      state.seats[idx] = { order, patience: maxPatience, maxPatience };
+      renderSeatStructure(idx);
+    }
+
+    function serveMatch(matcher) {
+      if (!state.running || state.mode !== "kitchen") return false;
+      let targetIdx = -1, targetItemIdx = -1, lowest = Infinity;
+      state.seats.forEach((c, sIdx) => {
+        if (!c) return;
+        const oIdx = c.order.findIndex(item => !item.done && matcher(item));
+        if (oIdx !== -1 && c.patience < lowest) {
+          lowest = c.patience; targetIdx = sIdx; targetItemIdx = oIdx;
+        }
+      });
+      if (targetIdx === -1) {
+        playTone(200, 0.14, "sawtooth", 0.08);
+        say("咦？好像沒有奶蛋點這個喔！", "hurry");
+        return false;
+      }
+      const customer = state.seats[targetIdx];
+      customer.order[targetItemIdx].done = true;
+      const cfg = getLevelConfig(state.level);
+      const wasBelow = state.score < cfg.target;
+      if (customer.order.every(o => o.done)) {
+        state.combo += 1;
+        state.score += 60 + Math.min(state.combo, 5) * 15;
+        state.seats[targetIdx] = null;
+        renderSeatStructure(targetIdx);
+        playTone(660, 0.12);
+        setTimeout(() => playTone(880, 0.15), 80);
+        say("上菜成功！奶蛋超開心～", "happy");
+      } else {
+        state.score += 30;
+        const chip = document.getElementById(`order-${targetIdx}-${targetItemIdx}`);
+        if (chip) chip.classList.add("done");
+        playTone(540, 0.1);
+      }
+      if (wasBelow && state.score >= cfg.target) {
+        say("🎉 已達標囉！可以繼續賺高分，或直接點上面按鈕進下一關！", "happy");
+      }
+      updateHUD();
+      return true;
+    }
+
+    // ===== 彩蛋關：奶蛋大作戰（食物當武器） =====
+    function ensureTargetSelected() {
+      if (state.targetSlotIdx !== -1 && state.eggSlots[state.targetSlotIdx]) return state.targetSlotIdx;
+      let bestIdx = -1;
+      let lowestHp = Infinity;
+      state.eggSlots.forEach((t, i) => {
+        if (t && t.hp > 0 && t.hp < lowestHp) {
+          lowestHp = t.hp;
+          bestIdx = i;
+        }
+      });
+      state.targetSlotIdx = bestIdx;
+      updateTargetBadges();
+      return bestIdx;
+    }
+
+    function updateTargetBadges() {
+      for (let i = 0; i < 3; i++) {
+        const el = document.getElementById(`egg-target-${i}`);
+        const badge = document.getElementById(`egg-badge-${i}`);
+        if (!el || !badge) continue;
+        const isTarget = i === state.targetSlotIdx;
+        el.classList.toggle("targeted", isTarget);
+        badge.style.display = isTarget ? "flex" : "none";
+      }
+    }
+
+    function renderEggSlot(slotIdx) {
+      const slotEl = document.getElementById(`egg-slot-${slotIdx}`);
+      const t = state.eggSlots[slotIdx];
+      if (!t) {
+        slotEl.innerHTML = "";
+        return;
+      }
+      const pct = Math.max(0, (t.hp / t.maxHp) * 100);
+      const color = pct < 35 ? "#ef4444" : pct < 65 ? "#f59e0b" : "#22c55e";
+      const isTarget = slotIdx === state.targetSlotIdx;
+      slotEl.innerHTML = `
+        <div class="egg-target ${isTarget ? "targeted" : ""}" id="egg-target-${slotIdx}">
+          <div class="target-badge" id="egg-badge-${slotIdx}" style="display:${isTarget ? "flex" : "none"};">🎯</div>
+          <div class="hp-text" id="egg-hp-text-${slotIdx}">${t.hp} / ${t.maxHp}</div>
+          <div class="hp-wrap">
+            <div class="hp-fill" id="egg-hp-fill-${slotIdx}" style="width:${pct}%; background:${color};"></div>
+          </div>
+          <div class="avatar-wrap" style="width:74px; height:74px; border-color:#9f1239;">
+            <img src="奶蛋.jpg" alt="奶蛋" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+            <span class="fallback-emoji">🥚</span>
+          </div>
+        </div>
+      `;
+      const targetEl = document.getElementById(`egg-target-${slotIdx}`);
+      if (targetEl) {
+        targetEl.addEventListener("click", () => {
+          state.targetSlotIdx = slotIdx;
+          updateTargetBadges();
+          playTone(580, 0.05, "triangle", 0.08);
+        });
+      }
+    }
+
+    function spawnEggInSlot(slotIdx) {
+      const maxHp = 60 + Math.floor(Math.random() * 41); // 60~100 HP
+      state.eggSlots[slotIdx] = { id: state.eggNextId++, hp: maxHp, maxHp };
+      renderEggSlot(slotIdx);
+      if (state.targetSlotIdx === -1) {
+        state.targetSlotIdx = slotIdx;
+        updateTargetBadges();
+      }
+    }
+
+    function throwFoodAtEgg(sourceEl, emoji, dmg, isCrit = false) {
+      if (!state.running || state.mode !== "egg") return false;
+      const slotIdx = ensureTargetSelected();
+      if (slotIdx === -1) return false;
+      const target = state.eggSlots[slotIdx];
+      const targetEl = document.getElementById(`egg-target-${slotIdx}`);
+      if (!target || !targetEl) return false;
+
+      // 飛行動畫起點與終點
+      const srcRect = sourceEl.getBoundingClientRect();
+      const dstRect = targetEl.getBoundingClientRect();
+      const projectile = document.createElement("div");
+      projectile.className = "flying-weapon";
+      projectile.textContent = emoji;
+      projectile.style.left = `${srcRect.left + srcRect.width / 2 - 16}px`;
+      projectile.style.top = `${srcRect.top + srcRect.height / 2 - 16}px`;
+      document.body.appendChild(projectile);
+
+      requestAnimationFrame(() => {
+        projectile.style.left = `${dstRect.left + dstRect.width / 2 - 16}px`;
+        projectile.style.top = `${dstRect.top + dstRect.height / 2 - 16}px`;
+        projectile.style.transform = isCrit ? "scale(1.6) rotate(360deg)" : "scale(1.25) rotate(240deg)";
+      });
+
+      setTimeout(() => {
+        projectile.remove();
+        // 目標可能已被擊落
+        if (state.eggSlots[slotIdx] !== target || target.hp <= 0) return;
+
+        target.hp = Math.max(0, target.hp - dmg);
+        const pct = Math.max(0, (target.hp / target.maxHp) * 100);
+        const fill = document.getElementById(`egg-hp-fill-${slotIdx}`);
+        const text = document.getElementById(`egg-hp-text-${slotIdx}`);
+        if (fill) {
+          fill.style.width = `${pct}%`;
+          fill.style.backgroundColor = pct < 35 ? "#ef4444" : pct < 65 ? "#f59e0b" : "#22c55e";
+        }
+        if (text) text.textContent = `${target.hp} / ${target.maxHp}`;
+
+        // 漂浮傷害數字
+        const slotEl = document.getElementById(`egg-slot-${slotIdx}`);
+        const dmgEl = document.createElement("div");
+        dmgEl.className = `dmg-float ${isCrit ? "crit" : ""}`;
+        dmgEl.textContent = isCrit ? `暴擊 -${dmg}!` : `-${dmg}`;
+        dmgEl.style.left = "50%";
+        dmgEl.style.top = "18px";
+        slotEl.appendChild(dmgEl);
+        setTimeout(() => dmgEl.remove(), 700);
+
+        playTone(isCrit ? 220 : 380, isCrit ? 0.18 : 0.09, isCrit ? "sawtooth" : "triangle", 0.14);
+
+        const curEl = document.getElementById(`egg-target-${slotIdx}`);
+        if (curEl) {
+          curEl.classList.remove("hit");
+          void curEl.offsetWidth;
+          curEl.classList.add("hit");
+        }
+
+        if (target.hp <= 0) {
+          state.koCount += 1;
+          updateHUD();
+          playTone(760, 0.12);
+          setTimeout(() => playTone(980, 0.16), 80);
+          say(`漂亮！成功擊落第 ${state.koCount} 隻奶蛋！`, "happy");
+          if (curEl) curEl.classList.add("ko");
+          state.eggSlots[slotIdx] = null;
+          if (state.targetSlotIdx === slotIdx) {
+            state.targetSlotIdx = -1;
+            ensureTargetSelected();
+          }
+          setTimeout(() => {
+            if (state.mode === "egg" && state.running && !state.eggSlots[slotIdx]) {
+              spawnEggInSlot(slotIdx);
+            }
+          }, 520);
+        } else {
+          say(isCrit ? `焦黑肉排暴擊！造成 ${dmg} 點傷害！` : `命中！用 ${emoji} 砸了 ${dmg} 點傷害！`, "happy");
+        }
+      }, 270);
+
+      return true;
+    }
+
+    // ===== UI 更新 =====
+    function updateGrillUI(i) {
+      const g = state.grills[i];
+      const box = document.getElementById(`grill-${i}`);
+      const icon = document.getElementById(`grill-icon-${i}`);
+      const sub = document.getElementById(`grill-sub-${i}`);
+      box.classList.remove("cooking", "ready", "warning", "burnt");
+      if (g.phase === "empty") { icon.textContent = "🍳"; sub.textContent = "煎肉"; }
+      else if (g.phase === "cooking") { box.classList.add("cooking"); icon.textContent = "🥩"; sub.textContent = `${Math.max(0, 2.5 - g.timer).toFixed(1)}s`; }
+      else if (g.phase === "ready") {
+        icon.textContent = "🍖";
+        box.classList.add(g.timer > 3.5 ? "warning" : "ready");
+        sub.textContent = g.timer > 3.5 ? "快焦！" : "點我拿";
+      } else {
+        box.classList.add("burnt");
+        icon.textContent = "🖤";
+        sub.textContent = state.mode === "egg" ? "點我丟60傷!" : "焦了";
+      }
+    }
+
+    function updateWarmUI() {
+      const box = document.getElementById("warmPlate");
+      const icon = document.getElementById("warmIcon");
+      const sub = document.getElementById("warmSub");
+      box.classList.toggle("warm-full", state.warmPatty);
+      icon.textContent = state.warmPatty ? "🍖" : "🍽️";
+      sub.textContent = state.warmPatty ? "已放1片" : "空的(限1片)";
+    }
+
+    function updateBurgerPlateUI() {
+      const p = state.burgerPlate;
+      const parts = [];
+      if (p.hasBun) parts.push("🍞");
+      if (p.hasPatty) parts.push("🍖");
+      if (p.cheese) parts.push("🧀");
+      if (p.tomato) parts.push("🍅");
+      const plate = document.getElementById("burgerPlate");
+      const stack = document.getElementById("burgerStack");
+      const hint = document.getElementById("burgerHint");
+      if (!parts.length) {
+        plate.classList.remove("has-items");
+        stack.textContent = "盤子是空的";
+        hint.textContent = "先放麵包，熟肉再點烤盤放上來！";
+      } else {
+        plate.classList.add("has-items");
+        stack.textContent = parts.join(" ");
+        if (p.hasBun && p.hasPatty) {
+          if (state.mode === "egg") {
+            const dmg = 25 + (p.cheese ? 10 : 0) + (p.tomato ? 10 : 0);
+            hint.textContent = `點擊丟出！傷害 ${dmg}`;
+          } else {
+            hint.textContent = "點盤子上菜！";
+          }
+        } else {
+          hint.textContent = "還缺麵包或熟肉喔";
+        }
+      }
+    }
+
+    function updateFriesUI() {
+      const f = state.fryer;
+      const box = document.getElementById("fryerBox");
+      const badge = document.getElementById("fryBadge");
+      const bar = document.getElementById("fryBar");
+      box.classList.remove("frying", "stage-mid");
+      if (f.phase === "empty") { badge.textContent = "點擊開炸"; bar.style.width = "0%"; }
+      else {
+        box.classList.add("frying");
+        if (f.timer > 1.4) box.classList.add("stage-mid");
+        bar.style.width = `${Math.min(100, (f.timer / 3.0) * 100)}%`;
+        badge.textContent = `油炸中 ${Math.max(0, 3.0 - f.timer).toFixed(1)}s`;
+      }
+      const fp = state.friesPlate;
+      const plate = document.getElementById("friesPlate");
+      const stack = document.getElementById("friesStack");
+      if (!fp.hasFries) { plate.classList.remove("has-items"); stack.textContent = "無薯條"; }
+      else {
+        plate.classList.add("has-items");
+        const sText = fp.sauce === "none" ? "原味" : fp.sauce === "ketchup" ? "+番茄醬" : "+起司醬";
+        if (state.mode === "egg") {
+          const dmg = fp.sauce === "none" ? 18 : 30;
+          stack.textContent = `🍟 ${sText}（點我丟 ${dmg} 傷）`;
+        } else {
+          stack.textContent = `🍟 ${sText}（點我上菜）`;
+        }
+      }
+    }
+
+    function spawnOilBubble() {
+      const box = document.getElementById("fryerBox");
+      const b = document.createElement("div");
+      b.className = "bubble";
+      const size = 6 + Math.random() * 10;
+      b.style.width = `${size}px`; b.style.height = `${size}px`;
+      b.style.left = `${14 + Math.random() * 72}%`;
+      box.appendChild(b);
+      setTimeout(() => b.remove(), 650);
+    }
+
+    function showModal(title, desc, buttons) {
+      modalTitle.textContent = title;
+      modalDesc.innerHTML = desc;
+      modalActions.innerHTML = "";
+      buttons.forEach(b => {
+        const el = document.createElement("button");
+        el.className = `btn ${b.cls || ""}`;
+        el.textContent = b.label;
+        el.onclick = () => { resultModal.classList.remove("open"); b.onClick(); };
+        modalActions.appendChild(el);
+      });
+      resultModal.classList.add("open");
+    }
+
+    function resetKitchenStations() {
+      state.grills = [
+        { phase: "empty", timer: 0, warned: false },
+        { phase: "empty", timer: 0, warned: false }
+      ];
+      state.warmPatty = false;
+      state.burgerPlate = { hasBun: false, hasPatty: false, cheese: false, tomato: false };
+      state.fryer = { phase: "empty", timer: 0, bubbleTimer: 0 };
+      state.friesPlate = { hasFries: false, sauce: "none" };
+      state.trashMode = false;
+      trashBtn.classList.remove("trash-active");
+      updateGrillUI(0);
+      updateGrillUI(1);
+      updateWarmUI();
+      updateBurgerPlateUI();
+      updateFriesUI();
+    }
+
+    function startKitchenLevel(lv) {
+      state.mode = "kitchen";
+      state.level = lv;
+      state.running = true;
+      state.score = 0;
+      state.combo = 0;
+      state.timeLeft = parseInt(timeSelect.value, 10) || 60;
+      state.seats = [null, null, null];
+      state.spawnTimer = 0.4;
+      resetKitchenStations();
+
+      customersArea.style.display = "grid";
+      eggArena.classList.remove("active");
+      for (let i = 0; i < 3; i++) renderSeatStructure(i);
+      updateHUD();
+      say(`第 ${lv} 關開始！目標 ${getLevelConfig(lv).target} 分，加油！`, "happy");
+      startLoop();
+    }
+
+    function startEggMode() {
+      state.mode = "egg";
+      state.running = true;
+      state.koCount = 0;
+      state.timeLeft = 45;
+      state.eggSlots = [null, null, null];
+      state.targetSlotIdx = -1;
+      resetKitchenStations();
+
+      customersArea.style.display = "none";
+      eggArena.classList.add("active");
+      for (let i = 0; i < 3; i++) spawnEggInSlot(i);
+      updateTargetBadges();
+      updateHUD();
+      say("🥚 奶蛋大作戰開打！快用廚房煮好的漢堡、薯條、飲料或焦黑肉排把奶蛋砸飛！", "happy");
+      startLoop();
+    }
+
+    function finishKitchenLevel() {
+      state.running = false;
+      clearInterval(state.loopId);
+      const cfg = getLevelConfig(state.level);
+      const passed = state.score >= cfg.target;
+
+      // 隱藏彩蛋：第 1 關時間結束剛好 0 分
+      if (state.level === 1 && state.score === 0) {
+        showModal(
+          "🥚 發現隱藏彩蛋！",
+          `你在第 1 關拿到了 <b>0 分</b>！<br/>意外解鎖神秘關卡：<b>《奶蛋大作戰》</b>！<br/>用廚房裡做好的食物當武器，把奶蛋們通通砸飛吧！`,
+          [
+            { label: "🔥 進入奶蛋大作戰", cls: "egg-btn", onClick: startEggMode },
+            { label: "➡️ 下一關", onClick: () => startKitchenLevel(state.level + 1) },
+            { label: "🔄 重試第 1 關", cls: "secondary", onClick: () => startKitchenLevel(1) }
+          ]
+        );
+        return;
+      }
+
+      showModal(
+        passed ? `🎉 第 ${state.level} 關過關！` : `⏰ 時間到！`,
+        `本關分數：<b>${state.score}</b> / 目標 ${cfg.target} 分`,
+        [
+          { label: "➡️ 下一關", cls: "next-ready", onClick: () => startKitchenLevel(state.level + 1) },
+          { label: "🔄 重試本關", cls: "secondary", onClick: () => startKitchenLevel(state.level) }
+        ]
+      );
+    }
+
+    function startLoop() {
+      if (state.loopId) clearInterval(state.loopId);
+      let last = Date.now();
+      state.loopId = setInterval(() => {
+        const now = Date.now();
+        const dt = (now - last) / 1000;
+        last = now;
+        if (!state.running) return;
+
+        state.timeLeft -= dt;
+        if (state.timeLeft <= 0) {
+          state.timeLeft = 0;
+          updateHUD();
+          if (state.mode === "kitchen") {
+            finishKitchenLevel();
+          } else {
+            state.running = false;
+            clearInterval(state.loopId);
+            showModal(
+              "🥚 奶蛋大作戰結束！",
+              `45 秒時間到！你總共擊落了 <b>${state.koCount}</b> 隻奶蛋！`,
+              [
+                { label: "🔥 再砸一次", cls: "egg-btn", onClick: startEggMode },
+                { label: "🏠 回到第 1 關", cls: "secondary", onClick: () => startKitchenLevel(1) }
+              ]
+            );
+          }
+          return;
+        }
+
+        // 廚房與油鍋在兩種模式下都會正常運作
+        state.grills.forEach((g, i) => {
+          if (g.phase === "cooking") {
+            g.timer += dt;
+            if (g.timer >= 2.5) { g.phase = "ready"; g.timer = 0; playTone(600, 0.08); }
+          } else if (g.phase === "ready") {
+            g.timer += dt;
+            if (g.timer >= 6.0) {
+              g.phase = "burnt"; g.timer = 0;
+              say(state.mode === "egg" ? "🖤 焦黑肉排好了！直接點烤盤丟出去 60 暴擊傷！" : "燒焦啦！快丟掉！", state.mode === "egg" ? "happy" : "sad");
+            }
+          }
+          updateGrillUI(i);
+        });
+
+        if (state.fryer.phase === "frying") {
+          state.fryer.timer += dt;
+          state.fryer.bubbleTimer -= dt;
+          if (state.fryer.bubbleTimer <= 0) { spawnOilBubble(); state.fryer.bubbleTimer = 0.14; }
+          if (state.fryer.timer >= 3.0) {
+            state.fryer.phase = "empty"; state.fryer.timer = 0;
+            state.friesPlate.hasFries = true; state.friesPlate.sauce = "none";
+            playTone(720, 0.1);
+          }
+          updateFriesUI();
+        }
+
+        if (state.mode === "kitchen") {
+          const cfg = getLevelConfig(state.level);
+          state.spawnTimer -= dt;
+          if (state.spawnTimer <= 0) {
+            spawnCustomer();
+            state.spawnTimer = cfg.spawnMin + Math.random() * cfg.spawnRand;
+          }
+          state.seats.forEach((c, idx) => {
+            if (!c) return;
+            c.patience -= dt;
+            if (c.patience <= 0) {
+              state.seats[idx] = null; state.combo = 0; renderSeatStructure(idx);
+              say("嗚嗚，奶蛋等太久氣跑了…", "sad");
+            }
+          });
+          updatePatienceBars();
+        }
+
+        updateHUD();
+      }, 100);
+    }
+
+    // ===== 事件綁定 =====
+    startBtn.addEventListener("click", () => startKitchenLevel(1));
+    quickNextBtn.addEventListener("click", () => startKitchenLevel(state.level + 1));
+    timeSelect.addEventListener("change", () => {
+      if (!state.running && state.mode === "kitchen") {
+        state.timeLeft = parseInt(timeSelect.value, 10) || 60;
+        updateHUD();
+      }
+    });
+    soundBtn.addEventListener("click", () => {
+      soundEnabled = !soundEnabled;
+      soundBtn.textContent = soundEnabled ? "🔊 音效開" : "🔇 音效關";
+    });
+    trashBtn.addEventListener("click", () => {
+      state.trashMode = !state.trashMode;
+      trashBtn.classList.toggle("trash-active", state.trashMode);
+    });
+
+    [0, 1].forEach(i => {
+      const grillEl = document.getElementById(`grill-${i}`);
+      grillEl.addEventListener("click", () => {
+        if (!state.running) return;
+        const g = state.grills[i];
+        if (state.trashMode) {
+          g.phase = "empty"; g.timer = 0; state.trashMode = false;
+          trashBtn.classList.remove("trash-active"); updateGrillUI(i); return;
+        }
+        if (g.phase === "empty") {
+          g.phase = "cooking"; g.timer = 0; playTone(300, 0.08);
+        } else if (g.phase === "ready") {
+          if (!state.burgerPlate.hasPatty) { state.burgerPlate.hasPatty = true; g.phase = "empty"; updateBurgerPlateUI(); }
+          else if (!state.warmPatty) { state.warmPatty = true; g.phase = "empty"; updateWarmUI(); say("先放進保溫暫存盤，不怕燒焦囉！", "happy"); }
+        } else if (g.phase === "burnt" && state.mode === "egg") {
+          // 彩蛋關直接從烤盤丟出焦黑肉排（60 暴擊傷害）
+          if (throwFoodAtEgg(grillEl, "🖤", 60, true)) {
+            g.phase = "empty";
+            g.timer = 0;
+          }
+        }
+        updateGrillUI(i);
+      });
+    });
+
+    document.getElementById("warmPlate").addEventListener("click", () => {
+      if (!state.running || !state.warmPatty) return;
+      if (state.trashMode) {
+        state.warmPatty = false; state.trashMode = false;
+        trashBtn.classList.remove("trash-active"); updateWarmUI(); return;
+      }
+      if (!state.burgerPlate.hasPatty) {
+        state.warmPatty = false; state.burgerPlate.hasPatty = true;
+        updateWarmUI(); updateBurgerPlateUI(); playTone(460, 0.08);
+      }
+    });
+
+    document.getElementById("bunBtn").addEventListener("click", () => {
+      if (state.running) { state.burgerPlate.hasBun = true; updateBurgerPlateUI(); }
+    });
+    document.getElementById("cheeseBtn").addEventListener("click", () => {
+      if (state.running) { state.burgerPlate.cheese = true; updateBurgerPlateUI(); }
+    });
+    document.getElementById("tomatoBtn").addEventListener("click", () => {
+      if (state.running) { state.burgerPlate.tomato = true; updateBurgerPlateUI(); }
+    });
+
+    const burgerPlateEl = document.getElementById("burgerPlate");
+    burgerPlateEl.addEventListener("click", () => {
+      if (!state.running) return;
+      if (state.trashMode) {
+        state.burgerPlate = { hasBun: false, hasPatty: false, cheese: false, tomato: false };
+        state.trashMode = false; trashBtn.classList.remove("trash-active"); updateBurgerPlateUI(); return;
+      }
+      const p = state.burgerPlate;
+      if (!p.hasBun || !p.hasPatty) return;
+
+      if (state.mode === "egg") {
+        const dmg = 25 + (p.cheese ? 10 : 0) + (p.tomato ? 10 : 0);
+        if (throwFoodAtEgg(burgerPlateEl, "🍔", dmg, false)) {
+          state.burgerPlate = { hasBun: false, hasPatty: false, cheese: false, tomato: false };
+          updateBurgerPlateUI();
+        }
+      } else {
+        if (serveMatch(o => o.kind === "burger" && o.cheese === p.cheese && o.tomato === p.tomato)) {
+          state.burgerPlate = { hasBun: false, hasPatty: false, cheese: false, tomato: false };
+          updateBurgerPlateUI();
+        }
+      }
+    });
+
+    document.getElementById("fryerBox").addEventListener("click", () => {
+      if (state.running && state.fryer.phase === "empty" && !state.friesPlate.hasFries) {
+        state.fryer.phase = "frying"; state.fryer.timer = 0; state.fryer.bubbleTimer = 0.05; updateFriesUI();
+      }
+    });
+    document.getElementById("ketchupBtn").addEventListener("click", () => {
+      if (state.friesPlate.hasFries) { state.friesPlate.sauce = "ketchup"; updateFriesUI(); }
+    });
+    document.getElementById("cheeseSauceBtn").addEventListener("click", () => {
+      if (state.friesPlate.hasFries) { state.friesPlate.sauce = "cheese"; updateFriesUI(); }
+    });
+
+    const friesPlateEl = document.getElementById("friesPlate");
+    friesPlateEl.addEventListener("click", () => {
+      if (!state.running || !state.friesPlate.hasFries) return;
+      if (state.trashMode) {
+        state.friesPlate = { hasFries: false, sauce: "none" };
+        state.trashMode = false; trashBtn.classList.remove("trash-active"); updateFriesUI(); return;
+      }
+      const s = state.friesPlate.sauce;
+      if (state.mode === "egg") {
+        const dmg = s === "none" ? 18 : 30;
+        if (throwFoodAtEgg(friesPlateEl, "🍟", dmg, false)) {
+          state.friesPlate = { hasFries: false, sauce: "none" };
+          updateFriesUI();
+        }
+      } else {
+        if (serveMatch(o => o.kind === "fries" && o.sauce === s)) {
+          state.friesPlate = { hasFries: false, sauce: "none" };
+          updateFriesUI();
+        }
+      }
+    });
+
+    document.querySelectorAll(".drink-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        if (!state.running) return;
+        const drinkType = btn.getAttribute("data-drink");
+        const stream = document.getElementById(`stream-${drinkType}`);
+        const cup = document.getElementById(`cup-${drinkType}`);
+        stream.classList.add("active");
+        cup.setAttribute("y", "83"); cup.setAttribute("height", "15");
+        setTimeout(() => {
+          stream.classList.remove("active");
+          if (state.mode === "egg") {
+            throwFoodAtEgg(btn, DRINK_INFO[drinkType].emoji, 15, false);
+          } else {
+            serveMatch(o => o.kind === "drink" && o.drinkType === drinkType);
+          }
+          setTimeout(() => { cup.setAttribute("y", "98"); cup.setAttribute("height", "0"); }, 160);
+        }, 220);
+      });
+    });
+  </script>
+</body>
+</html>
